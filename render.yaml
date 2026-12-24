@@ -1,4 +1,5 @@
-# Render setup for the live site. DATABASE_URL is entered in Render's dashboard and never stored here.
+# Render setup for the live site: a free web service and a free PostgreSQL database.
+# Render fills in DATABASE_URL and SECRET_KEY itself, so no secrets are stored here.
 services:
   - type: web
     name: skillswap
@@ -15,4 +16,11 @@ services:
       - key: SKILLSWAP_SECURE_COOKIES
         value: "1"
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: skillswap-db
+          property: connectionString
+
+databases:
+  - name: skillswap-db
+    plan: free
+    ipAllowList: []  # only services in this Render account can connect
