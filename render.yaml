@@ -1,5 +1,7 @@
-# Render setup for the live site: a free web service and a free PostgreSQL database.
-# Render fills in DATABASE_URL and SECRET_KEY itself, so no secrets are stored here.
+# Render setup for the live site. The PostgreSQL database is hosted on Neon.
+# DATABASE_URL is entered in Render's dashboard, so no secrets are stored here.
+# Use Neon's direct address, not the "-pooler" one: cs50.SQL reads the new row's id in a
+# second statement, which only works when both statements use the same connection.
 services:
   - type: web
     name: skillswap
@@ -16,11 +18,4 @@ services:
       - key: SKILLSWAP_SECURE_COOKIES
         value: "1"
       - key: DATABASE_URL
-        fromDatabase:
-          name: skillswap-db
-          property: connectionString
-
-databases:
-  - name: skillswap-db
-    plan: free
-    ipAllowList: []  # only services in this Render account can connect
+        sync: false

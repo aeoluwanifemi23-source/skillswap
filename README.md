@@ -50,8 +50,9 @@ manual checklist.
 ## Hosting
 
 Locally the app uses a SQLite file. When `DATABASE_URL` is set, it uses PostgreSQL instead, because free hosts wipe local
-files on restart. `render.yaml` holds the settings for Render: create a Blueprint from this repository and it sets up the
-app and its database.
+files on restart. `render.yaml` holds the settings for Render: create a Blueprint from this repository and enter a
+PostgreSQL address when it asks for `DATABASE_URL`. The live site uses a free Neon database. Use its direct address, not the
+pooled one.
 
 ## Files
 
