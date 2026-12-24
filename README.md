@@ -1,5 +1,7 @@
 # SkillSwap
-**[Watch the demo video](https://youtu.be/kfcBPrH_TxY)** · CS50x 2026 final project · Python, Flask, SQL, Bootstrap 5
+**[Live site](https://skillswap-0w1p.onrender.com)** · **[Watch the demo video](https://youtu.be/kfcBPrH_TxY)** · CS50x 2026 final project · Python, Flask, SQL, Bootstrap 5
+
+The live site runs on a free server, so the first visit after a quiet spell can take about a minute.
 
 SkillSwap is a web application where people trade skills instead of paying for lessons. Every member lists the skills
 they can teach and the skills they want to learn. SkillSwap then finds other members whose skills fit in both
