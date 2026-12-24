@@ -1,0 +1,28 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% from "_form_macros.html" import field %}
+{% block title %}Create your account{% endblock %}
+
+{% block main %}
+<section class="section">
+    <div class="container auth-page">
+        <h1 class="section-title">Create your account</h1>
+        <p class="text-muted-soft">It takes a minute. You'll add your skills right after.</p>
+        <form method="post" action="{{ url_for('register') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {{ field("username", "Username", value=form.get("username", ""), error=errors.get("username"),
+                     hint="3 to 30 characters: letters, numbers, and underscores.", autocomplete="username",
+                     minlength=3, maxlength=30, pattern="[A-Za-z0-9_]{3,30}") }}
+            {{ field("display_name", "Display name", value=form.get("display_name", ""), error=errors.get("display_name"),
+                     hint="Shown to other members. Leave blank to use your username.", autocomplete="name",
+                     required=False, maxlength=50) }}
+            {{ field("password", "Password", type="password", error=errors.get("password"),
+                     hint="At least 8 characters.", autocomplete="new-password", minlength=8, maxlength=128) }}
+            {{ field("confirmation", "Confirm password", type="password", error=errors.get("confirmation"),
+                     autocomplete="new-password", minlength=8, maxlength=128) }}
+            <button class="btn btn-primary btn-lg w-100" type="submit">Create account</button>
+        </form>
+        <p class="mt-4 mb-0 text-muted-soft">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    </div>
+</section>
+{% endblock %}

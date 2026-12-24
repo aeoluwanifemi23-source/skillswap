@@ -1,0 +1,22 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% from "_swap_macros.html" import stars %}
+{% macro reviews_block(reviews) %}
+<h2 class="list-title">Reviews{% if reviews.count %} <span class="count">{{ reviews.average }} average from {{ reviews.count }} review{{ '' if reviews.count == 1 else 's' }}</span>{% endif %}</h2>
+{% if reviews.rows %}
+<ul class="review-list">
+    {% for r in reviews.rows %}
+    <li class="review">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            {{ stars(r.rating) }}
+            <span><a href="{{ url_for('member_profile', user_id=r.reviewer_id) }}">{{ r.reviewer_name }}</a>
+                <span class="text-muted-soft">&middot; {{ r.created_at[:10] }}</span></span>
+        </div>
+        <p class="review-context">Swap: {{ r.offered_name }} for {{ r.requested_name }}</p>
+        {% if r.comment %}<p class="review-comment">{{ r.comment }}</p>{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="empty-note">No reviews yet. Reviews appear once a swap has a completed session.</p>
+{% endif %}
+{% endmacro %}

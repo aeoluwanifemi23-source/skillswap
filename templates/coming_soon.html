@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block main %}
+<section class="section">
+    <div class="container narrow-page">
+        <h1 class="section-title">{{ title }} isn't built yet</h1>
+        <p class="text-muted-soft">This page is part of Phase {{ phase }} of the project. Nothing here works yet, and this temporary page will be replaced.</p>
+        <a class="btn btn-outline-light" href="{{ url_for('index') }}">Back to home</a>
+    </div>
+</section>
+{% endblock %}

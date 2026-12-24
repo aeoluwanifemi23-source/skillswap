@@ -1,0 +1,18 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{# Reusable form field: label, input, optional hint, and an error message tied to the input for screen readers. #}
+{% macro field(name, label, type="text", value="", error=None, hint=None, autocomplete=None, required=True, minlength=None, maxlength=None, pattern=None) %}
+<div class="mb-3">
+    <label for="{{ name }}" class="form-label">{{ label }}{% if not required %} <span class="text-muted-soft">(optional)</span>{% endif %}</label>
+    <input class="form-control{% if error %} is-invalid{% endif %}" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+           {% if type != "password" %}value="{{ value }}"{% endif %}
+           {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+           {% if required %}required{% endif %}
+           {% if minlength %}minlength="{{ minlength }}"{% endif %}
+           {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+           {% if pattern %}pattern="{{ pattern }}"{% endif %}
+           {% if error %}aria-invalid="true"{% endif %}
+           aria-describedby="{{ name }}-help{% if error %} {{ name }}-error{% endif %}">
+    {% if hint %}<div id="{{ name }}-help" class="form-text">{{ hint }}</div>{% else %}<div id="{{ name }}-help" class="visually-hidden"></div>{% endif %}
+    {% if error %}<div id="{{ name }}-error" class="invalid-feedback d-block">{{ error }}</div>{% endif %}
+</div>
+{% endmacro %}

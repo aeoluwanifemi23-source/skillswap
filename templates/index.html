@@ -1,0 +1,110 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% block title %}Trade skills, learn together{% endblock %}
+
+{% block main %}
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center gy-5 gx-lg-5">
+            <div class="col-lg-6">
+                <h1 class="display-title">Trade a skill you have for one you want.</h1>
+                <p class="lead-copy">
+                    SkillSwap pairs you with people who can teach what you want to learn and want to learn
+                    what you can teach. You exchange knowledge, so nobody pays for lessons.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a class="btn btn-primary btn-lg px-4" href="{{ url_for('register') }}">Create your profile</a>
+                    <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('login') }}">Log in</a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <figure class="swap-demo mb-0">
+                    <div class="swap-card">
+                        <div class="swap-person"><span class="avatar" aria-hidden="true">A</span><strong>Ada</strong></div>
+                        <dl class="swap-skills">
+                            <dt>Teaches</dt>
+                            <dd><span class="skill-chip skill-chip--teach">Python</span></dd>
+                            <dt>Wants to learn</dt>
+                            <dd><span class="skill-chip skill-chip--learn">Blender</span></dd>
+                        </dl>
+                    </div>
+                    <div class="swap-link" aria-hidden="true"><i class="bi bi-arrow-left-right"></i></div>
+                    <div class="swap-card">
+                        <div class="swap-person"><span class="avatar avatar--alt" aria-hidden="true">T</span><strong>Tunde</strong></div>
+                        <dl class="swap-skills">
+                            <dt>Teaches</dt>
+                            <dd><span class="skill-chip skill-chip--teach">Blender</span></dd>
+                            <dt>Wants to learn</dt>
+                            <dd><span class="skill-chip skill-chip--learn">Python</span></dd>
+                        </dl>
+                    </div>
+                    <figcaption>An example of a match. Each person teaches what the other wants to learn.</figcaption>
+                </figure>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="how-it-works">
+    <div class="container">
+        <div class="row gy-5 gx-lg-5">
+            <div class="col-lg-4">
+                <h2 class="section-title">How a swap works</h2>
+                <p class="text-muted-soft">From your first profile to a finished lesson, every step is tracked so both people know where things stand.</p>
+            </div>
+            <div class="col-lg-8">
+                <ol class="steps">
+                    <li>
+                        <h3>Create a profile</h3>
+                        <p>Write a short bio, then list what you can teach and what you want to learn. Pick from {{ skill_count }} skills in the catalogue.</p>
+                    </li>
+                    <li>
+                        <h3>Find a match</h3>
+                        <p>SkillSwap shows members whose skills fit yours in both directions, and names the skills that make it a good fit.</p>
+                    </li>
+                    <li>
+                        <h3>Send a swap request</h3>
+                        <p>Offer one skill and ask for another. The other person can accept or decline, and the request always shows its status.</p>
+                    </li>
+                    <li>
+                        <h3>Learn together</h3>
+                        <p>Schedule sessions inside an accepted swap. A session counts as complete only after both of you confirm it.</p>
+                    </li>
+                    <li>
+                        <h3>Review each other</h3>
+                        <p>After a completed exchange, leave a rating and a short comment so other members know what to expect.</p>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section--ruled">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4 trust-item">
+                <h3>Clear statuses</h3>
+                <p>Requests are pending, accepted, declined, or cancelled. Nothing changes without someone choosing it.</p>
+            </div>
+            <div class="col-md-4 trust-item">
+                <h3>Confirmed by both</h3>
+                <p>Neither person can mark a session complete alone, so the record reflects what actually happened.</p>
+            </div>
+            <div class="col-md-4 trust-item">
+                <h3>Your details stay yours</h3>
+                <p>Passwords are stored as hashes. Other members see only your name, bio, skills, and reviews.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section cta-band">
+    <div class="container text-center">
+        <h2 class="section-title">Ready to swap?</h2>
+        <p class="text-muted-soft mb-4">Set up your profile and see who can teach what you want to learn.</p>
+        <a class="btn btn-primary btn-lg px-4" href="{{ url_for('register') }}">Create your profile</a>
+    </div>
+</section>
+{% endblock %}

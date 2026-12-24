@@ -1,0 +1,43 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{# A session card with confirm and cancel buttons. Import with: from "_session_macros.html" import session_card with context #}
+{% from "_swap_macros.html" import status_badge %}
+{% macro session_card(s, origin) %}
+<article class="session-card session-card--{{ s.status }}">
+    <div class="session-top">
+        <div>
+            <h3>{{ s.topic }}</h3>
+            <p class="text-muted-soft mb-0">{{ s.scheduled_at|when }}</p>
+        </div>
+        {{ status_badge(s.status) }}
+    </div>
+    <p class="session-swap">
+        <a href="{{ url_for('request_detail', request_id=s.request_id) }}">Swap with {{ s.other_name }}</a>:
+        you teach {{ s.teach_name }}, they teach {{ s.learn_name }}
+    </p>
+    {% if s.status == 'scheduled' %}
+        <p class="confirm-line">
+            {% if s.my_confirmed and not s.their_confirmed %}You confirmed. Waiting for {{ s.other_name }} to confirm too.
+            {% elif s.their_confirmed and not s.my_confirmed %}{{ s.other_name }} confirmed. It's your turn.
+            {% else %}Neither of you has confirmed yet. Once the session has happened, you both confirm it.{% endif %}
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            {% if not s.my_confirmed %}
+            <form method="post" action="{{ url_for('confirm_session', session_id=s.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="from" value="{{ origin }}">
+                <button class="btn btn-primary btn-sm" type="submit">Confirm it happened</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('cancel_session', session_id=s.id) }}" data-confirm="Cancel the session &quot;{{ s.topic }}&quot;?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="from" value="{{ origin }}">
+                <button class="btn btn-outline-light btn-sm" type="submit">Cancel session</button>
+            </form>
+        </div>
+    {% elif s.status == 'completed' %}
+        <p class="confirm-line mb-0">Confirmed by both of you.</p>
+    {% else %}
+        <p class="confirm-line mb-0">This session was cancelled.</p>
+    {% endif %}
+</article>
+{% endmacro %}

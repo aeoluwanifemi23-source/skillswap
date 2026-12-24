@@ -1,0 +1,74 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% from "_member_card.html" import member_card %}
+{% from "_swap_macros.html" import swap_line, stars %}
+{% block title %}Dashboard{% endblock %}
+
+{% block main %}
+<section class="section">
+    <div class="container">
+        <h1 class="section-title">Welcome back, {{ current_user.display_name }}</h1>
+
+        {% if teach_count == 0 and learn_count == 0 %}
+        <p class="empty-note mb-4">Your profile has no skills yet, and matching starts from your skills. <a href="{{ url_for('profile') }}">Add what you can teach and what you want to learn</a>.</p>
+        {% endif %}
+
+        <dl class="stat-row">
+            <div class="stat"><dt>Skills you teach</dt><dd>{{ teach_count }}</dd></div>
+            <div class="stat"><dt>Skills you want to learn</dt><dd>{{ learn_count }}</dd></div>
+            <div class="stat"><dt>Members who match</dt><dd>{{ match_total }}</dd></div>
+            <div class="stat"><dt>Requests waiting for you</dt><dd>{{ incoming_total }}</dd></div>
+        </dl>
+
+        <div class="row gy-5 gx-lg-5">
+            <div class="col-lg-7">
+                <h2 class="list-title">Your best matches</h2>
+                {% if top_matches %}
+                <div class="row gy-4">
+                    {% for person in top_matches %}<div class="col-md-6">{{ member_card(person) }}</div>{% endfor %}
+                </div>
+                <p class="mt-3"><a href="{{ url_for('matches') }}">See all {{ match_total }} match{{ '' if match_total == 1 else 'es' }}</a></p>
+                {% else %}
+                <p class="empty-note">No matches yet. Members appear here when their skills line up with yours. Try <a href="{{ url_for('explore') }}">exploring skills</a>.</p>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-5">
+                <h2 class="list-title">Requests waiting for you</h2>
+                {% if incoming %}
+                <ul class="plain-list">
+                    {% for swap in incoming %}
+                    <li><a href="{{ url_for('request_detail', request_id=swap.id) }}"><strong>{{ swap.other_name }}</strong></a><br>{{ swap_line(swap) }}</li>
+                    {% endfor %}
+                </ul>
+                {% if incoming_total > incoming|length %}<p><a href="{{ url_for('requests_list') }}">See all {{ incoming_total }}</a></p>{% endif %}
+                {% else %}
+                <p class="empty-note">Nothing waiting for you.{% if outgoing_pending %} You have {{ outgoing_pending }} request{{ '' if outgoing_pending == 1 else 's' }} out that {{ 'is' if outgoing_pending == 1 else 'are' }} still pending.{% endif %}</p>
+                {% endif %}
+
+                <h2 class="list-title mt-5">Upcoming sessions</h2>
+                {% if upcoming %}
+                <ul class="plain-list">
+                    {% for s in upcoming %}
+                    <li><strong>{{ s.topic }}</strong><br><span class="text-muted-soft">{{ s.scheduled_at|when }} with {{ s.other_name }}</span></li>
+                    {% endfor %}
+                </ul>
+                <p><a href="{{ url_for('sessions_list') }}">All sessions</a></p>
+                {% else %}
+                <p class="empty-note">No sessions scheduled. Accept a swap, then schedule a session from its page.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="quick-links">
+            <a class="btn btn-outline-light" href="{{ url_for('profile') }}">Your profile</a>
+            <a class="btn btn-outline-light" href="{{ url_for('explore') }}">Explore skills</a>
+            <a class="btn btn-outline-light" href="{{ url_for('requests_list') }}">Your requests</a>
+            <a class="btn btn-outline-light" href="{{ url_for('sessions_list') }}">Your sessions</a>
+        </div>
+        {% if reviews.count %}
+        <p class="text-muted-soft mt-4 mb-0">Your rating: {{ stars(reviews.average|round|int) }} {{ reviews.average }} from {{ reviews.count }} review{{ '' if reviews.count == 1 else 's' }}.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

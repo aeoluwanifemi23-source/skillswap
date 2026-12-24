@@ -1,0 +1,48 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% block title %}Request a swap{% endblock %}
+
+{% block main %}
+<section class="section">
+    <div class="container auth-page">
+        <p class="mb-3"><a href="{{ url_for('member_profile', user_id=member.id) }}">Back to {{ member.display_name }}'s profile</a></p>
+        <h1 class="section-title">Request a swap with {{ member.display_name }}</h1>
+
+        {% if not my_teach %}
+        <p class="empty-note">A swap needs something to offer. <a href="{{ url_for('profile') }}">Add a skill you can teach</a> first.</p>
+        {% elif not their_teach %}
+        <p class="empty-note">{{ member.display_name }} hasn't listed a skill they can teach yet, so there's nothing to ask for.</p>
+        {% else %}
+        <p class="text-muted-soft">You offer one skill you teach and ask for one they teach. They can accept or decline.</p>
+        <form method="post" action="{{ url_for('new_request', user_id=member.id) }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label for="offered_skill_id" class="form-label">You will teach</label>
+                <select class="form-select{% if errors.get('offered_skill_id') %} is-invalid{% endif %}" id="offered_skill_id" name="offered_skill_id" required>
+                    {% for skill in my_teach %}<option value="{{ skill.id }}"{% if skill.id == form.get('offered') %} selected{% endif %}>{{ skill.name }}</option>{% endfor %}
+                </select>
+                {% if errors.get("offered_skill_id") %}<div class="invalid-feedback d-block">{{ errors["offered_skill_id"] }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="requested_skill_id" class="form-label">You want {{ member.display_name }} to teach</label>
+                <select class="form-select{% if errors.get('requested_skill_id') %} is-invalid{% endif %}" id="requested_skill_id" name="requested_skill_id" required>
+                    {% for skill in their_teach %}<option value="{{ skill.id }}"{% if skill.id == form.get('requested') %} selected{% endif %}>{{ skill.name }}</option>{% endfor %}
+                </select>
+                {% if errors.get("requested_skill_id") %}<div class="invalid-feedback d-block">{{ errors["requested_skill_id"] }}</div>{% endif %}
+            </div>
+
+            <div class="mb-4">
+                <label for="message" class="form-label">Message <span class="text-muted-soft">(optional)</span></label>
+                <textarea class="form-control{% if errors.get('message') %} is-invalid{% endif %}" id="message" name="message" rows="4" maxlength="500"
+                          data-counter="message-count" aria-describedby="message-count">{{ form.get("message", "") }}</textarea>
+                <div id="message-count" class="form-text">500 characters left</div>
+                {% if errors.get("message") %}<div class="invalid-feedback d-block">{{ errors["message"] }}</div>{% endif %}
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit">Send request</button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

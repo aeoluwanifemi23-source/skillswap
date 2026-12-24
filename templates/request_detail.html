@@ -1,0 +1,105 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% from "_swap_macros.html" import status_badge, swap_line %}
+{% from "_session_macros.html" import session_card with context %}
+{% block title %}Swap with {{ swap.other_name }}{% endblock %}
+
+{% block main %}
+<section class="section">
+    <div class="container">
+        <p class="mb-3"><a href="{{ url_for('requests_list') }}">Back to requests</a></p>
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+            <h1 class="section-title mb-0">Swap with {{ swap.other_name }}</h1>
+            {{ status_badge(swap.status) }}
+        </div>
+        <p class="text-muted-soft">
+            {{ 'You sent this request' if swap.role == 'sender' else swap.other_name ~ ' sent you this request' }} on {{ swap.created_at[:10] }}.
+            <a href="{{ url_for('member_profile', user_id=swap.other_id) }}">View {{ swap.other_name }}'s profile</a>
+        </p>
+        <div class="fit-box">
+            <p class="mb-2">{{ swap_line(swap) }}</p>
+            {% if swap.message %}<p class="request-note mb-0">&ldquo;{{ swap.message }}&rdquo;</p>{% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            {% if swap.status == 'pending' and swap.role == 'receiver' %}
+            <form method="post" action="{{ url_for('change_request', request_id=swap.id, action='accept') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-primary" type="submit">Accept swap</button>
+            </form>
+            <form method="post" action="{{ url_for('change_request', request_id=swap.id, action='decline') }}" data-confirm="Decline this request?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-light" type="submit">Decline</button>
+            </form>
+            {% elif swap.status == 'pending' and swap.role == 'sender' %}
+            <form method="post" action="{{ url_for('change_request', request_id=swap.id, action='cancel') }}" data-confirm="Withdraw this request?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-light" type="submit">Withdraw request</button>
+            </form>
+            {% elif swap.status == 'accepted' and not has_completed %}
+            <form method="post" action="{{ url_for('change_request', request_id=swap.id, action='cancel') }}" data-confirm="Cancel this swap? Any scheduled sessions will be cancelled too.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-light" type="submit">Cancel swap</button>
+            </form>
+            {% endif %}
+        </div>
+        {% if swap.status == 'pending' and swap.role == 'sender' %}
+        <p class="text-muted-soft mt-3 mb-0">Waiting for {{ swap.other_name }} to accept or decline.</p>
+        {% elif swap.status == 'accepted' and has_completed %}
+        <p class="text-muted-soft mt-3 mb-0">A session has been completed, so this swap can no longer be cancelled.</p>
+        {% endif %}
+
+        <h2 class="list-title mt-5">Sessions</h2>
+        {% if swap.status == 'accepted' %}
+            {% if sessions %}
+            <div class="row gy-3">
+                {% for s in sessions %}<div class="col-lg-6">{{ session_card(s, 'request') }}</div>{% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-note">No sessions yet. Schedule the first one below.</p>
+            {% endif %}
+
+            <div class="add-skill">
+                <h3 class="list-title">Schedule a session</h3>
+                <form method="post" action="{{ url_for('create_session', request_id=swap.id) }}" class="row gy-3 gx-3 align-items-start" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="col-md-6">
+                        <label for="topic" class="form-label">Topic</label>
+                        <input class="form-control{% if errors.get('topic') %} is-invalid{% endif %}" id="topic" name="topic" type="text" maxlength="100" required
+                               value="{{ form.get('topic', '') }}" placeholder="For example: Variables and loops">
+                        {% if errors.get("topic") %}<div class="invalid-feedback d-block">{{ errors["topic"] }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label for="scheduled_at" class="form-label">Date and time</label>
+                        <input class="form-control{% if errors.get('scheduled_at') %} is-invalid{% endif %}" id="scheduled_at" name="scheduled_at" type="datetime-local"
+                               min="{{ earliest }}" required value="{{ form.get('scheduled_at', '') }}">
+                        {% if errors.get("scheduled_at") %}<div class="invalid-feedback d-block">{{ errors["scheduled_at"] }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-2 add-skill-button">
+                        <button class="btn btn-primary w-100" type="submit">Schedule</button>
+                    </div>
+                </form>
+                <p class="form-text mt-3 mb-0">The time is saved and shown exactly as you enter it. Both of you confirm the session after it happens.</p>
+            </div>
+
+            <h2 class="list-title mt-5">Review</h2>
+            {% if reviewed %}
+            <p class="empty-note">You've reviewed this swap. Thank you.</p>
+            {% elif has_completed %}
+            <p class="text-muted-soft">A session was completed, so you can review {{ swap.other_name }}.</p>
+            <a class="btn btn-primary" href="{{ url_for('review_swap', request_id=swap.id) }}">Leave a review</a>
+            {% else %}
+            <p class="empty-note">You can leave a review once at least one session has been confirmed by both of you.</p>
+            {% endif %}
+        {% elif swap.status == 'pending' %}
+            <p class="empty-note">Sessions can be scheduled once the swap is accepted.</p>
+        {% else %}
+            {% if sessions %}
+            <div class="row gy-3">{% for s in sessions %}<div class="col-lg-6">{{ session_card(s, 'request') }}</div>{% endfor %}</div>
+            {% else %}
+            <p class="empty-note">This swap was {{ swap.status }}, so no sessions can be scheduled.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% block title %}Explore skills{% endblock %}
+
+{% block main %}
+<section class="section">
+    <div class="container">
+        <h1 class="section-title">Explore skills</h1>
+        <p class="text-muted-soft">Find a skill, then see who can teach it. Counts include other members only.</p>
+
+        <form method="get" action="{{ url_for('explore') }}" class="search-bar" role="search">
+            <label for="q" class="visually-hidden">Search skills</label>
+            <input class="form-control" id="q" name="q" type="search" value="{{ query }}" maxlength="50" placeholder="Search skills, for example Python">
+            {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+            <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+
+        <nav class="category-pills" aria-label="Filter by category">
+            <a class="pill{% if not category %} pill--active{% endif %}" href="{{ url_for('explore', q=query or None) }}"{% if not category %} aria-current="true"{% endif %}>All</a>
+            {% for name in categories %}
+            <a class="pill{% if name == category %} pill--active{% endif %}" href="{{ url_for('explore', q=query or None, category=name) }}"{% if name == category %} aria-current="true"{% endif %}>{{ name }}</a>
+            {% endfor %}
+        </nav>
+
+        <p class="results-line" aria-live="polite">
+            {% if query or category %}
+                {{ skills|length }} skill{{ '' if skills|length == 1 else 's' }} found{% if query %} for &ldquo;{{ query }}&rdquo;{% endif %}{% if category %} in {{ category }}{% endif %}.
+                <a href="{{ url_for('explore') }}">Clear filters</a>
+            {% else %}
+                {{ skills|length }} skills in the catalogue.
+            {% endif %}
+        </p>
+
+        {% if skills %}
+            {% for category_name, items in skills|groupby("category") %}
+            <h2 class="list-title mt-4">{{ category_name }}</h2>
+            <div class="row gy-3">
+                {% for skill in items %}
+                <div class="col-sm-6 col-lg-4">
+                    <a class="skill-card" href="{{ url_for('skill_detail', skill_id=skill.id) }}">
+                        <span class="skill-card-name">{{ skill.name }}</span>
+                        <span class="skill-card-counts">{{ skill.teachers }} can teach &middot; {{ skill.learners }} want to learn</span>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-note">No skills match that search. Check the spelling, try a shorter word, or <a href="{{ url_for('explore') }}">clear the filters</a>.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

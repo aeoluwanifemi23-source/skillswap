@@ -1,0 +1,33 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{# One member as a card. Optional fields: teaches_you, wants_from_you (match reasons) and teach_skills. #}
+{% macro member_card(m) %}
+<article class="member-card">
+    <div class="member-head">
+        <span class="avatar" aria-hidden="true">{{ m.display_name[0]|upper }}</span>
+        <div class="min-w-0">
+            <h3><a class="stretched-link" href="{{ url_for('member_profile', user_id=m.id) }}">{{ m.display_name }}</a></h3>
+            <p class="text-muted-soft mb-0">@{{ m.username }}</p>
+        </div>
+        {% if m.teaches_you and m.wants_from_you %}<span class="match-badge">Mutual match</span>{% endif %}
+    </div>
+    {% if m.bio %}<p class="member-bio">{{ m.bio|truncate(110) }}</p>{% endif %}
+    {% if m.teaches_you or m.wants_from_you %}
+    <dl class="match-why">
+        {% if m.teaches_you %}
+        <dt>Can teach you</dt>
+        <dd>{% for name in m.teaches_you %}<span class="skill-chip skill-chip--teach">{{ name }}</span> {% endfor %}</dd>
+        {% endif %}
+        {% if m.wants_from_you %}
+        <dt>Wants to learn from you</dt>
+        <dd>{% for name in m.wants_from_you %}<span class="skill-chip skill-chip--learn">{{ name }}</span> {% endfor %}</dd>
+        {% endif %}
+    </dl>
+    {% endif %}
+    {% if m.teach_skills %}
+    <dl class="match-why">
+        <dt>Teaches</dt>
+        <dd>{% for name in m.teach_skills %}<span class="skill-chip skill-chip--teach">{{ name }}</span> {% endfor %}</dd>
+    </dl>
+    {% endif %}
+</article>
+{% endmacro %}

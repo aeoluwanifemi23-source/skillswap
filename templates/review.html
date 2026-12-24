@@ -1,0 +1,35 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% from "_swap_macros.html" import swap_line %}
+{% block title %}Review {{ swap.other_name }}{% endblock %}
+
+{% block main %}
+<section class="section">
+    <div class="container auth-page">
+        <p class="mb-3"><a href="{{ url_for('request_detail', request_id=swap.id) }}">Back to the swap</a></p>
+        <h1 class="section-title">Review {{ swap.other_name }}</h1>
+        <p class="text-muted-soft">{{ swap_line(swap) }}</p>
+        <form method="post" action="{{ url_for('review_swap', request_id=swap.id) }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <fieldset class="mb-3">
+                <legend class="form-label">Rating</legend>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for n in range(1, 6) %}
+                    <input class="btn-check" type="radio" name="rating" id="rating-{{ n }}" value="{{ n }}" required{% if form.get('rating') == n|string %} checked{% endif %}>
+                    <label class="btn btn-outline-light" for="rating-{{ n }}">{{ n }}{% if n == 1 %} (poor){% elif n == 5 %} (excellent){% endif %}</label>
+                    {% endfor %}
+                </div>
+                {% if errors.get("rating") %}<div class="invalid-feedback d-block">{{ errors["rating"] }}</div>{% endif %}
+            </fieldset>
+            <div class="mb-4">
+                <label for="comment" class="form-label">Comment <span class="text-muted-soft">(optional)</span></label>
+                <textarea class="form-control{% if errors.get('comment') %} is-invalid{% endif %}" id="comment" name="comment" rows="4" maxlength="500"
+                          data-counter="comment-count" aria-describedby="comment-count">{{ form.get("comment", "") }}</textarea>
+                <div id="comment-count" class="form-text">500 characters left</div>
+                {% if errors.get("comment") %}<div class="invalid-feedback d-block">{{ errors["comment"] }}</div>{% endif %}
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit">Submit review</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+Flask>=3.0,<4
+cs50>=9.3
+psycopg2-binary>=2.9
+gunicorn>=23

@@ -1,0 +1,42 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% from "_member_card.html" import member_card %}
+{% block title %}Your matches{% endblock %}
+
+{% macro match_section(title, blurb, people, total) %}
+    {% if people %}
+    <h2 class="list-title mt-5 mb-1">{{ title }} <span class="count">{{ total }}</span></h2>
+    <p class="text-muted-soft">{{ blurb }}</p>
+    <div class="row gy-4">
+        {% for person in people %}<div class="col-md-6 col-lg-4">{{ member_card(person) }}</div>{% endfor %}
+    </div>
+    {% if total > people|length %}<p class="text-muted-soft mt-3">Showing the {{ people|length }} best matches of {{ total }}.</p>{% endif %}
+    {% endif %}
+{% endmacro %}
+
+{% block main %}
+<section class="section">
+    <div class="container">
+        <h1 class="section-title">Your matches</h1>
+        <p class="text-muted-soft">Members whose skills fit yours. More shared skills rank higher, and mutual matches come first.</p>
+
+        {% if teach_count == 0 and learn_count == 0 %}
+        <p class="empty-note">Matches are built from your skills, and you haven't added any yet. <a href="{{ url_for('profile') }}">Add what you can teach and what you want to learn</a>.</p>
+        {% else %}
+            {% if teach_count == 0 %}
+            <p class="empty-note mb-4">You haven't added a skill you can teach, so nobody can be a mutual match yet. <a href="{{ url_for('profile') }}">Add one</a>.</p>
+            {% elif learn_count == 0 %}
+            <p class="empty-note mb-4">You haven't added a skill you want to learn, so we can't find teachers for you yet. <a href="{{ url_for('profile') }}">Add one</a>.</p>
+            {% endif %}
+
+            {{ match_section("Mutual matches", "You can each teach the other something.", found.mutual, totals.mutual) }}
+            {{ match_section("Can teach you", "They teach a skill you want to learn.", found.teaches_you_only, totals.teaches_you_only) }}
+            {{ match_section("Want to learn from you", "They want to learn a skill you teach.", found.wants_from_you_only, totals.wants_from_you_only) }}
+
+            {% if not found.mutual and not found.teaches_you_only and not found.wants_from_you_only %}
+            <p class="empty-note">No matches yet. Members appear here when their skills line up with yours. Try <a href="{{ url_for('explore') }}">exploring skills</a> or adding more to <a href="{{ url_for('profile') }}">your profile</a>.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

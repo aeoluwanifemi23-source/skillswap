@@ -1,0 +1,65 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% from "_reviews.html" import reviews_block %}
+{% block title %}{{ member.display_name }}{% endblock %}
+
+{% block main %}
+<section class="section">
+    <div class="container">
+        <div class="profile-head">
+            <span class="avatar avatar--lg" aria-hidden="true">{{ member.display_name[0]|upper }}</span>
+            <div class="flex-grow-1">
+                <h1 class="section-title mb-1">{{ member.display_name }}</h1>
+                <p class="text-muted-soft mb-2">@{{ member.username }} &middot; member since {{ member.created_at[:10] }}</p>
+                {% if member.bio %}<p class="bio">{{ member.bio }}</p>
+                {% else %}<p class="text-muted-soft mb-0">This member hasn't written a bio yet.</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="fit-box">
+            <h2 class="list-title">How your skills fit</h2>
+            {% if match %}
+                {% if match.teaches_you %}
+                <p class="mb-1">Can teach you:
+                    {% for name in match.teaches_you %}<span class="skill-chip skill-chip--teach">{{ name }}</span> {% endfor %}</p>
+                {% endif %}
+                {% if match.wants_from_you %}
+                <p class="mb-0">Wants to learn from you:
+                    {% for name in match.wants_from_you %}<span class="skill-chip skill-chip--learn">{{ name }}</span> {% endfor %}</p>
+                {% endif %}
+            {% else %}
+                <p class="text-muted-soft mb-0">You don't have a matching skill yet. Adding more skills to <a href="{{ url_for('profile') }}">your profile</a> can change that.</p>
+            {% endif %}
+
+            <div class="mt-4">
+                {% if active_swap %}
+                <p class="mb-0">You have a {{ active_swap.status }} swap with {{ member.display_name }}. <a href="{{ url_for('request_detail', request_id=active_swap.id) }}">View it</a></p>
+                {% elif not my_teach_count %}
+                <p class="text-muted-soft mb-0">To request a swap, first <a href="{{ url_for('profile') }}">add a skill you can teach</a>.</p>
+                {% elif not teach %}
+                <p class="text-muted-soft mb-0">{{ member.display_name }} hasn't listed a skill they can teach yet, so you can't request a swap.</p>
+                {% else %}
+                <a class="btn btn-primary" href="{{ url_for('new_request', user_id=member.id) }}">Request a swap</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row gy-5 gx-lg-5 mt-1">
+            <div class="col-md-6">
+                <h2 class="list-title">Skills they can teach</h2>
+                {% if teach %}
+                <p>{% for e in teach %}<a class="chip-link" href="{{ url_for('explore', q=e.name) }}"><span class="skill-chip skill-chip--teach">{{ e.name }}</span></a> {% endfor %}</p>
+                {% else %}<p class="empty-note">No teaching skills listed yet.</p>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <h2 class="list-title">Skills they want to learn</h2>
+                {% if learn %}
+                <p>{% for e in learn %}<span class="skill-chip skill-chip--learn">{{ e.name }}</span> {% endfor %}</p>
+                {% else %}<p class="empty-note">No learning goals listed yet.</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="mt-5">{{ reviews_block(reviews) }}</div>
+    </div>
+</section>
+{% endblock %}

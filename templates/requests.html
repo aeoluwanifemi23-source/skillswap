@@ -1,0 +1,52 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% from "_swap_macros.html" import status_badge, swap_line %}
+{% block title %}Requests{% endblock %}
+
+{% macro request_row(swap) %}
+<li class="request-row">
+    <div class="request-main">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <a class="request-name" href="{{ url_for('request_detail', request_id=swap.id) }}">{{ swap.other_name }}</a>
+            {{ status_badge(swap.status) }}
+            <span class="text-muted-soft">{{ swap.created_at[:10] }}</span>
+        </div>
+        <div>{{ swap_line(swap) }}</div>
+        {% if swap.message %}<p class="request-note">&ldquo;{{ swap.message|truncate(120) }}&rdquo;</p>{% endif %}
+    </div>
+    <div class="request-actions">
+        {% if swap.status == 'pending' and swap.role == 'receiver' %}
+        <form method="post" action="{{ url_for('change_request', request_id=swap.id, action='accept') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-primary btn-sm" type="submit">Accept</button>
+        </form>
+        <form method="post" action="{{ url_for('change_request', request_id=swap.id, action='decline') }}" data-confirm="Decline this request from {{ swap.other_name }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-light btn-sm" type="submit">Decline</button>
+        </form>
+        {% elif swap.status == 'pending' and swap.role == 'sender' %}
+        <form method="post" action="{{ url_for('change_request', request_id=swap.id, action='cancel') }}" data-confirm="Withdraw your request to {{ swap.other_name }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-light btn-sm" type="submit">Withdraw</button>
+        </form>
+        {% endif %}
+        <a class="btn btn-outline-light btn-sm" href="{{ url_for('request_detail', request_id=swap.id) }}">Open</a>
+    </div>
+</li>
+{% endmacro %}
+
+{% block main %}
+<section class="section">
+    <div class="container">
+        <h1 class="section-title">Swap requests</h1>
+
+        <h2 class="list-title mt-4">Received <span class="count">{{ incoming|length }}</span></h2>
+        {% if incoming %}<ul class="request-list">{% for swap in incoming %}{{ request_row(swap) }}{% endfor %}</ul>
+        {% else %}<p class="empty-note">No one has sent you a request yet. Members who match you can find you from their Matches page.</p>{% endif %}
+
+        <h2 class="list-title mt-5">Sent <span class="count">{{ outgoing|length }}</span></h2>
+        {% if outgoing %}<ul class="request-list">{% for swap in outgoing %}{{ request_row(swap) }}{% endfor %}</ul>
+        {% else %}<p class="empty-note">You haven't sent any requests. Open a member's profile from <a href="{{ url_for('matches') }}">Matches</a> and choose Request a swap.</p>{% endif %}
+    </div>
+</section>
+{% endblock %}

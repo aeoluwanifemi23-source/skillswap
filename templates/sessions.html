@@ -1,0 +1,23 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% from "_session_macros.html" import session_card with context %}
+{% block title %}Sessions{% endblock %}
+
+{% macro section(title, sessions, empty_text) %}
+<h2 class="list-title mt-5">{{ title }} <span class="count">{{ sessions|length }}</span></h2>
+{% if sessions %}
+<div class="row gy-3">{% for s in sessions %}<div class="col-lg-6">{{ session_card(s, 'sessions') }}</div>{% endfor %}</div>
+{% else %}<p class="empty-note">{{ empty_text }}</p>{% endif %}
+{% endmacro %}
+
+{% block main %}
+<section class="section">
+    <div class="container">
+        <h1 class="section-title">Your sessions</h1>
+        <p class="text-muted-soft">A session counts as completed only after both of you have confirmed it.</p>
+        {{ section("Scheduled", scheduled, "No sessions scheduled. Open an accepted swap from Requests to schedule one.") }}
+        {{ section("Completed", completed, "No completed sessions yet.") }}
+        {{ section("Cancelled", cancelled, "No cancelled sessions.") }}
+    </div>
+</section>
+{% endblock %}

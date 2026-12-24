@@ -1,0 +1,30 @@
+{#- AI assistance: this file was written with Claude (Anthropic's AI assistant), following the author's PRD and design decisions. Cited as the CS50 final project instructions require. -#}
+{% extends "layout.html" %}
+{% from "_member_card.html" import member_card %}
+{% block title %}{{ skill.name }}{% endblock %}
+
+{% block main %}
+<section class="section">
+    <div class="container">
+        <p class="mb-3"><a href="{{ url_for('explore', category=skill.category) }}">Back to {{ skill.category }}</a></p>
+        <h1 class="section-title mb-2">{{ skill.name }}</h1>
+        <p class="text-muted-soft">
+            {{ skill.category }} &middot; {{ teachers|length }}{{ '+' if teachers|length == 50 }} member{{ '' if teachers|length == 1 else 's' }} can teach it
+            &middot; {{ learner_count }} want to learn it
+        </p>
+        {% if i_teach_it %}<p class="text-muted-soft">You teach this skill too.</p>{% endif %}
+
+        <h2 class="list-title mt-4">Members who can teach {{ skill.name }}</h2>
+        {% if teachers %}
+        <div class="row gy-4">
+            {% for teacher in teachers %}
+            <div class="col-md-6 col-lg-4">{{ member_card(teacher) }}</div>
+            {% endfor %}
+        </div>
+        {% if teachers|length == 50 %}<p class="text-muted-soft mt-3">Showing the first 50.</p>{% endif %}
+        {% else %}
+        <p class="empty-note">Nobody else teaches {{ skill.name }} yet. If you can, <a href="{{ url_for('profile') }}">add it to your profile</a> so learners can find you.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
